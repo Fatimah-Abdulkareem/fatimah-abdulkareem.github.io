@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Fatimah Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a0f;--bg2:#0b1017;--surface:#0f1923;--surface2:#131e2a;
+  --border:#1a2a3a;--border2:#243040;
+  --accent:#00d4ff;--accent2:#00ff9d;--accent3:#ff6b35;--danger:#ff4757;
+  --text:#e8f4f8;--muted:#5a7a8a;--muted2:#3a5060;
+  --mono:'Share Tech Mono',monospace;--sans:'Syne',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;display:flex;}
+
+/* GRID BG */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+
+/* LOGIN SCREEN */
+#loginScreen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;}
+.login-box{background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--accent);padding:48px 44px;width:100%;max-width:420px;position:relative;}
+.login-logo{font-family:var(--mono);color:var(--accent);font-size:12px;letter-spacing:3px;margin-bottom:6px;}
+.login-title{font-size:28px;font-weight:800;letter-spacing:-1px;margin-bottom:32px;}
+.login-field{margin-bottom:18px;}
+.login-label{font-family:var(--mono);font-size:10px;color:var(--accent2);letter-spacing:2px;display:block;margin-bottom:7px;}
+.login-input{width:100%;background:rgba(0,0,0,.5);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:13px;padding:11px 14px;outline:none;transition:border-color .3s;}
+.login-input:focus{border-color:var(--accent);}
+.login-btn{width:100%;padding:13px;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:12px;letter-spacing:2px;border:none;cursor:pointer;margin-top:8px;position:relative;overflow:hidden;transition:opacity .2s;}
+.login-btn::before{content:'';position:absolute;inset:0;background:var(--accent2);transform:translateX(-100%);transition:transform .3s;}
+.login-btn:hover::before{transform:translateX(0);}
+.login-btn span{position:relative;z-index:1;}
+.login-error{color:var(--danger);font-family:var(--mono);font-size:11px;margin-top:12px;display:none;}
+
+/* SIDEBAR */
+.sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:100;}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid var(--border);}
+.sidebar-logo .logo-tag{font-family:var(--mono);color:var(--accent);font-size:10px;letter-spacing:2px;}
+.sidebar-logo .logo-name{font-size:15px;font-weight:700;margin-top:4px;}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px 20px;font-family:var(--mono);font-size:11px;color:var(--muted);cursor:pointer;transition:all .2s;letter-spacing:1px;border-left:2px solid transparent;position:relative;}
+.nav-item:hover{color:var(--text);background:rgba(0,212,255,.04);border-left-color:rgba(0,212,255,.3);}
+.nav-item.active{color:var(--accent);background:rgba(0,212,255,.07);border-left-color:var(--accent);}
+.nav-item .icon{font-size:14px;width:20px;text-align:center;}
+.badge{position:absolute;right:16px;top:50%;transform:translateY(-50%);background:var(--danger);color:#fff;font-size:9px;padding:2px 6px;border-radius:10px;font-family:var(--mono);}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);}
+.logout-btn{width:100%;padding:9px;background:transparent;border:1px solid var(--border2);color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.logout-btn:hover{border-color:var(--danger);color:var(--danger);}
+
+/* MAIN CONTENT */
+.main{margin-left:240px;flex:1;min-height:100vh;position:relative;z-index:1;}
+
+/* TOPBAR */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.topbar-title{font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;}
+.topbar-title .page-num{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:2px;}
+.topbar-actions{display:flex;gap:10px;align-items:center;}
+.view-site-btn{font-family:var(--mono);font-size:10px;padding:7px 14px;border:1px solid var(--border);color:var(--muted);text-decoration:none;transition:all .2s;letter-spacing:1px;}
+.view-site-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* PAGE PANELS */
+.page{display:none;padding:32px;}
+.page.active{display:block;}
+
+/* DASHBOARD */
+.dash-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:32px;}
+.dash-card{background:var(--surface);border:1px solid var(--border);padding:24px;position:relative;overflow:hidden;transition:border-color .3s;}
+.dash-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;transform:scaleY(0);transition:transform .3s;transform-origin:bottom;}
+.dash-card.blue::before{background:var(--accent);}
+.dash-card.green::before{background:var(--accent2);}
+.dash-card.orange::before{background:var(--accent3);}
+.dash-card.red::before{background:var(--danger);}
+.dash-card:hover::before{transform:scaleY(1);}
+.dash-card-num{font-size:36px;font-weight:800;margin-bottom:4px;}
+.dash-card.blue .dash-card-num{color:var(--accent);}
+.dash-card.green .dash-card-num{color:var(--accent2);}
+.dash-card.orange .dash-card-num{color:var(--accent3);}
+.dash-card.red .dash-card-num{color:var(--danger);}
+.dash-card-label{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+/* RECENT MESSAGES DASH */
+.recent-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.recent-header h3{font-size:14px;font-weight:700;}
+.recent-msg{background:var(--surface);border:1px solid var(--border);padding:16px 20px;margin-bottom:2px;display:flex;align-items:center;gap:16px;transition:border-color .2s;cursor:pointer;}
+.recent-msg:hover{border-color:rgba(0,212,255,.3);}
+.recent-msg.unread{border-left:2px solid var(--accent);}
+.msg-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+.msg-dot.read{background:transparent;border:1px solid var(--muted2);}
+.msg-name{font-weight:700;font-size:13px;flex:1;}
+.msg-subj{font-family:var(--mono);font-size:10px;color:var(--muted);flex:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.msg-date{font-family:var(--mono);font-size:10px;color:var(--muted);flex-shrink:0;}
+
+/* SECTION TITLES */
+.page-section-title{font-size:18px;font-weight:700;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.page-section-title span{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:2px;}
+
+/* FORMS */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-row.full{grid-template-columns:1fr;}
+.f-group{display:flex;flex-direction:column;gap:6px;}
+.f-label{font-family:var(--mono);font-size:10px;color:var(--accent2);letter-spacing:1.5px;text-transform:uppercase;}
+.f-input,.f-textarea,.f-select{background:rgba(0,0,0,.4);border:1px solid var(--border);color:var(--text);font-family:var(--sans);font-size:13px;padding:10px 13px;outline:none;transition:border-color .3s;width:100%;}
+.f-input:focus,.f-textarea:focus,.f-select:focus{border-color:var(--accent);}
+.f-textarea{resize:vertical;min-height:90px;}
+.f-select{cursor:pointer;}
+.f-select option{background:var(--bg2);}
+
+/* TAGS INPUT */
+.tags-wrap{background:rgba(0,0,0,.4);border:1px solid var(--border);padding:8px;display:flex;flex-wrap:wrap;gap:6px;transition:border-color .3s;min-height:44px;}
+.tags-wrap:focus-within{border-color:var(--accent);}
+.tag-pill{display:flex;align-items:center;gap:5px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);padding:3px 9px;font-family:var(--mono);font-size:10px;color:var(--accent);}
+.tag-remove{cursor:pointer;color:var(--muted);font-size:12px;line-height:1;}
+.tag-remove:hover{color:var(--danger);}
+.tags-input{background:transparent;border:none;outline:none;font-family:var(--mono);font-size:11px;color:var(--text);min-width:80px;flex:1;}
+
+/* FINDINGS */
+.findings-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px;}
+.finding-row{display:flex;gap:8px;align-items:center;}
+.finding-row input{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:11px;padding:8px 12px;outline:none;transition:border-color .3s;}
+.finding-row input:focus{border-color:var(--accent);}
+.finding-remove{background:none;border:1px solid var(--border2);color:var(--muted);width:30px;height:30px;cursor:pointer;font-size:14px;flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.finding-remove:hover{border-color:var(--danger);color:var(--danger);}
+.add-finding-btn{font-family:var(--mono);font-size:10px;color:var(--accent2);background:none;border:1px dashed rgba(0,255,157,.2);padding:7px 14px;cursor:pointer;letter-spacing:1px;transition:all .2s;width:100%;}
+.add-finding-btn:hover{background:rgba(0,255,157,.05);}
+
+/* SCREENSHOT UPLOAD */
+.screenshots-area{border:2px dashed var(--border2);padding:20px;text-align:center;cursor:pointer;transition:border-color .3s;position:relative;}
+.screenshots-area:hover,.screenshots-area.drag{border-color:var(--accent);}
+.screenshots-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-text{font-family:var(--mono);font-size:11px;color:var(--muted);}
+.upload-text span{color:var(--accent);}
+.screenshot-previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.sc-preview{position:relative;width:80px;height:54px;}
+.sc-preview img{width:100%;height:100%;object-fit:cover;border:1px solid var(--border);}
+.sc-remove{position:absolute;top:-6px;right:-6px;width:18px;height:18px;background:var(--danger);border:none;border-radius:50%;color:#fff;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;}
+
+/* BTNS */
+.btn{padding:10px 20px;font-family:var(--mono);font-size:11px;letter-spacing:1px;cursor:pointer;border:none;transition:all .2s;}
+.btn-save{background:var(--accent);color:var(--bg);}
+.btn-save:hover{background:var(--accent2);}
+.btn-cancel{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-cancel:hover{border-color:var(--muted);color:var(--text);}
+.btn-danger{background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.3);color:var(--danger);}
+.btn-danger:hover{background:rgba(255,71,87,.2);}
+.btn-add{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--accent);}
+.btn-add:hover{background:rgba(0,212,255,.14);}
+.btn-row{display:flex;gap:10px;margin-top:20px;}
+
+/* PROJECTS LIST */
+.proj-list{display:flex;flex-direction:column;gap:2px;margin-bottom:24px;}
+.proj-list-item{background:var(--surface);border:1px solid var(--border);padding:18px 20px;display:flex;align-items:center;gap:16px;transition:border-color .2s;}
+.proj-list-item:hover{border-color:var(--border2);}
+.pli-num{font-family:var(--mono);font-size:10px;color:var(--muted);width:28px;flex-shrink:0;}
+.pli-title{font-weight:700;font-size:13px;flex:1;}
+.pli-featured{font-family:var(--mono);font-size:9px;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);color:var(--accent);padding:2px 7px;}
+.pli-actions{display:flex;gap:8px;}
+.pli-btn{padding:6px 12px;font-family:var(--mono);font-size:10px;cursor:pointer;border:1px solid;background:transparent;transition:all .2s;letter-spacing:.5px;}
+.pli-edit{border-color:var(--border2);color:var(--muted);}
+.pli-edit:hover{border-color:var(--accent);color:var(--accent);}
+.pli-del{border-color:var(--border2);color:var(--muted);}
+.pli-del:hover{border-color:var(--danger);color:var(--danger);}
+.pli-drag{color:var(--muted2);cursor:grab;font-size:16px;}
+
+/* MESSAGES */
+.msg-list{display:flex;flex-direction:column;gap:2px;}
+.msg-card{background:var(--surface);border:1px solid var(--border);transition:border-color .2s;}
+.msg-card.unread{border-left:2px solid var(--accent);}
+.msg-header{padding:16px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;}
+.msg-header:hover{background:rgba(0,212,255,.03);}
+.msg-unread-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+.msg-unread-dot.read-dot{background:transparent;border:1px solid var(--muted2);}
+.msg-info{flex:1;}
+.msg-info .name{font-weight:700;font-size:13px;margin-bottom:2px;}
+.msg-info .subject{font-family:var(--mono);font-size:10px;color:var(--muted);}
+.msg-meta{text-align:right;}
+.msg-meta .date{font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:4px;}
+.msg-body-wrap{display:none;padding:0 20px 20px 41px;border-top:1px solid var(--border2);}
+.msg-body-wrap.open{display:block;}
+.msg-from{font-family:var(--mono);font-size:10px;color:var(--accent2);margin-bottom:10px;}
+.msg-text{font-size:13px;color:#8aacba;line-height:1.8;}
+.msg-actions{display:flex;gap:8px;margin-top:14px;}
+
+/* SKILLS ADMIN */
+.skills-admin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;margin-bottom:24px;}
+.skill-admin-card{background:var(--surface);border:1px solid var(--border);padding:20px;}
+.sk-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.sk-title{font-weight:700;font-size:13px;}
+.sk-tags{display:flex;flex-wrap:wrap;gap:5px;}
+.sk-tag{font-family:var(--mono);font-size:10px;padding:3px 8px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.12);color:var(--text);}
+
+/* SETTINGS */
+.settings-section{background:var(--surface);border:1px solid var(--border);padding:28px;margin-bottom:2px;}
+.settings-title{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:20px;text-transform:uppercase;}
+.settings-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--accent2);color:var(--bg);font-family:var(--mono);font-size:11px;padding:12px 20px;z-index:9999;letter-spacing:1px;transform:translateY(60px);transition:transform .3s;border:1px solid transparent;}
+.toast.show{transform:translateY(0);}
+.toast.error{background:var(--danger);}
+
+/* MODAL */
+.admin-modal-overlay{position:fixed;inset:0;background:rgba(6,10,15,.92);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(6px);}
+.admin-modal-overlay.open{opacity:1;pointer-events:all;}
+.admin-modal{background:var(--bg2);border:1px solid var(--border);border-top:2px solid var(--accent);padding:36px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;position:relative;}
+.admin-modal-close{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;}
+.admin-modal-close:hover{color:var(--accent);}
+.admin-modal-title{font-size:18px;font-weight:700;margin-bottom:24px;letter-spacing:-.5px;}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:60px 20px;font-family:var(--mono);color:var(--muted);border:1px dashed var(--border2);}
+.empty-state .e-icon{font-size:32px;margin-bottom:12px;}
+.empty-state p{font-size:11px;line-height:1.8;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">// FATIMAH.SOC</div>
+    <h1 class="login-title">Admin Panel</h1>
+    <div class="login-field">
+      <label class="login-label">Username</label>
+      <input class="login-input" id="loginUser" type="text" placeholder="admin" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-field">
+      <label class="login-label">Password</label>
+      <input class="login-input" id="loginPass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()"><span>⟶ ACCESS PANEL</span></button>
+    <div class="login-error" id="loginError">// Incorrect credentials. Try again.</div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-tag">// ADMIN PANEL</div>
+    <div class="logo-name">Fatimah Portfolio</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+      <span class="icon">📊</span> DASHBOARD
+    </div>
+    <div class="nav-item" onclick="showPage('projects')" data-page="projects">
+      <span class="icon">🗂️</span> PROJECTS
+    </div>
+    <div class="nav-item" onclick="showPage('skills')" data-page="skills">
+      <span class="icon">⚡</span> SKILLS
+    </div>
+    <div class="nav-item" onclick="showPage('messages')" data-page="messages">
+      <span class="icon">✉️</span> MESSAGES
+      <span class="badge" id="msgBadge" style="display:none">0</span>
+    </div>
+    <div class="nav-item" onclick="showPage('settings')" data-page="settings">
+      <span class="icon">⚙️</span> SETTINGS
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="logout-btn" onclick="doLogout()">⏻ LOGOUT</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="mainContent" style="display:none;">
+  <div class="topbar">
+    <div class="topbar-title">
+      <span class="page-num" id="topbarNum">01 //</span>
+      <span id="topbarTitle">Dashboard</span>
+    </div>
+    <div class="topbar-actions">
+      <a href="index.html" target="_blank" class="view-site-btn">↗ View Site</a>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div class="page active" id="page-dashboard">
+    <div class="dash-cards">
+      <div class="dash-card blue"><div class="dash-card-num" id="d-projects">0</div><div class="dash-card-label">Projects</div></div>
+      <div class="dash-card green"><div class="dash-card-num" id="d-skills">6</div><div class="dash-card-label">Skill Groups</div></div>
+      <div class="dash-card orange"><div class="dash-card-num" id="d-messages">0</div><div class="dash-card-label">Total Messages</div></div>
+      <div class="dash-card red"><div class="dash-card-num" id="d-unread">0</div><div class="dash-card-label">Unread Messages</div></div>
+    </div>
+    <div class="recent-header">
+      <h3>Recent Messages</h3>
+    </div>
+    <div id="dashMessages"></div>
+  </div>
+
+  <!-- ═══ PROJECTS ═══ -->
+  <div class="page" id="page-projects">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <div class="page-section-title" style="margin:0;border:none;padding:0;"><span>03 //</span> All Projects</div>
+      <button class="btn btn-add" onclick="openProjectModal()">+ ADD PROJECT</button>
+    </div>
+    <div class="proj-list" id="proj-list"></div>
+    <div class="empty-state" id="proj-empty" style="display:none;">
+      <div class="e-icon">🗂️</div>
+      <p>No projects yet.<br>Click "Add Project" to create your first one.</p>
+    </div>
+  </div>
+
+  <!-- ═══ SKILLS ═══ -->
+  <div class="page" id="page-skills">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <div class="page-section-title" style="margin:0;border:none;padding:0;"><span>02 //</span> Skill Groups</div>
+      <button class="btn btn-add" onclick="openSkillModal()">+ ADD SKILL GROUP</button>
+    </div>
+    <div class="skills-admin-grid" id="skills-admin-grid"></div>
+  </div>
+
+  <!-- ═══ MESSAGES ═══ -->
+  <div class="page" id="page-messages">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <div class="page-section-title" style="margin:0;border:none;padding:0;"><span>04 //</span> Messages Inbox</div>
+      <button class="btn btn-danger" onclick="clearAllMessages()" style="font-size:10px;">🗑 Clear All</button>
+    </div>
+    <div class="msg-list" id="msg-list"></div>
+    <div class="empty-state" id="msg-empty" style="display:none;">
+      <div class="e-icon">📭</div>
+      <p>No messages yet.<br>When visitors send messages through the contact form, they'll appear here.</p>
+    </div>
+  </div>
+
+  <!-- ═══ SETTINGS ═══ -->
+  <div class="page" id="page-settings">
+    <div class="settings-section">
+      <div class="settings-title">// Change Credentials</div>
+      <div class="settings-row">
+        <div class="f-group">
+          <label class="f-label">New Username</label>
+          <input class="f-input" id="newUser" type="text" placeholder="Enter new username">
+        </div>
+        <div class="f-group">
+          <label class="f-label">Current Password (verify)</label>
+          <input class="f-input" id="verifyPass" type="password" placeholder="Enter current password">
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="f-group">
+          <label class="f-label">New Password</label>
+          <input class="f-input" id="newPass" type="password" placeholder="Enter new password">
+        </div>
+        <div class="f-group">
+          <label class="f-label">Confirm New Password</label>
+          <input class="f-input" id="confirmPass" type="password" placeholder="Confirm new password">
+        </div>
+      </div>
+      <button class="btn btn-save" onclick="saveCredentials()">SAVE CREDENTIALS</button>
+    </div>
+
+    <div class="settings-section" style="margin-top:2px;">
+      <div class="settings-title">// Portfolio Info</div>
+      <div class="settings-row">
+        <div class="f-group">
+          <label class="f-label">Display Name</label>
+          <input class="f-input" id="setName" type="text" placeholder="Abdulkareem Fatimah Oluwakemi">
+        </div>
+        <div class="f-group">
+          <label class="f-label">Email Address</label>
+          <input class="f-input" id="setEmail" type="email" placeholder="fatimahbinta55@gmail.com">
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="f-group">
+          <label class="f-label">LinkedIn URL</label>
+          <input class="f-input" id="setLinkedin" type="text" placeholder="https://linkedin.com/in/...">
+        </div>
+        <div class="f-group">
+          <label class="f-label">Location</label>
+          <input class="f-input" id="setLocation" type="text" placeholder="Lagos, Nigeria">
+        </div>
+      </div>
+      <button class="btn btn-save" onclick="saveInfo()">SAVE INFO</button>
+    </div>
+
+    <div class="settings-section" style="margin-top:2px;">
+      <div class="settings-title">// Data Management</div>
+      <p style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:16px;line-height:1.8;">All portfolio data is stored in your browser's localStorage. This persists across sessions on the same device/browser.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-add" onclick="exportData()">↓ EXPORT DATA (JSON)</button>
+        <button class="btn btn-cancel" onclick="document.getElementById('importFile').click()">↑ IMPORT DATA</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        <button class="btn btn-danger" onclick="resetAllData()">⚠ RESET ALL DATA</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECT MODAL -->
+<div class="admin-modal-overlay" id="projModal">
+  <div class="admin-modal">
+    <button class="admin-modal-close" onclick="closeProjModal()">✕</button>
+    <div class="admin-modal-title" id="projModalTitle">Add New Project</div>
+    <div class="form-row">
+      <div class="f-group">
+        <label class="f-label">Project Title *</label>
+        <input class="f-input" id="pTitle" type="text" placeholder="e.g. Splunk Data Exfiltration">
+      </div>
+      <div class="f-group">
+        <label class="f-label">Featured?</label>
+        <select class="f-select" id="pFeatured">
+          <option value="false">No — Regular card</option>
+          <option value="true">Yes — Full width card</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="f-group">
+        <label class="f-label">Description *</label>
+        <textarea class="f-textarea" id="pDesc" placeholder="Brief overview of the project and what you investigated..."></textarea>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="f-group">
+        <label class="f-label">Screenshots</label>
+        <div class="screenshots-area" id="scArea" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+          <input type="file" accept="image/*" multiple onchange="handleScreenshots(this.files)">
+          <div class="upload-text">Drop images here or <span>click to browse</span><br><small style="color:var(--muted2)">PNG, JPG, WEBP · Max 2MB each</small></div>
+        </div>
+        <div class="screenshot-previews" id="scPreviews"></div>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="f-group">
+        <label class="f-label">Key Findings</label>
+        <div class="findings-list" id="findingsList"></div>
+        <button class="add-finding-btn" onclick="addFinding()">+ Add Finding</button>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="f-group">
+        <label class="f-label">Tags (press Enter or comma to add)</label>
+        <div class="tags-wrap" id="tagsWrap" onclick="document.getElementById('tagInput').focus()">
+          <input class="tags-input" id="tagInput" placeholder="e.g. Splunk" onkeydown="handleTagInput(event)">
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="f-group">
+        <label class="f-label">Tag Color Theme</label>
+        <select class="f-select" id="pTagColor">
+          <option value="blue">Blue (Tools/SIEM)</option>
+          <option value="green">Green (Techniques)</option>
+          <option value="orange">Orange (Alert Types)</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-save" onclick="saveProject()">SAVE PROJECT</button>
+      <button class="btn btn-cancel" onclick="closeProjModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- SKILL MODAL -->
+<div class="admin-modal-overlay" id="skillModal">
+  <div class="admin-modal">
+    <button class="admin-modal-close" onclick="closeSkillModal()">✕</button>
+    <div class="admin-modal-title" id="skillModalTitle">Add Skill Group</div>
+    <div class="form-row">
+      <div class="f-group">
+        <label class="f-label">Group Icon (emoji)</label>
+        <input class="f-input" id="skIcon" type="text" placeholder="🔭" maxlength="4">
+      </div>
+      <div class="f-group">
+        <label class="f-label">Group Title *</label>
+        <input class="f-input" id="skTitle" type="text" placeholder="e.g. SIEM & Tools">
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="f-group">
+        <label class="f-label">Skills (press Enter or comma to add)</label>
+        <div class="tags-wrap" id="skTagsWrap" onclick="document.getElementById('skTagInput').focus()">
+          <input class="tags-input" id="skTagInput" placeholder="e.g. Splunk" onkeydown="handleSkTagInput(event)">
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-save" onclick="saveSkill()">SAVE SKILL GROUP</button>
+      <button class="btn btn-cancel" onclick="closeSkillModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── KEYS & DEFAULTS ──────────────────────────────────────────────
+const KEYS={
+  creds:'fatimah_creds',
+  projects:'fatimah_projects',
+  messages:'fatimah_messages',
+  skills:'fatimah_skills',
+  info:'fatimah_info'
+};
+
+function getCreds(){
+  try{return JSON.parse(localStorage.getItem(KEYS.creds))||{user:'admin',pass:'fatimah2026'};}
+  catch{return{user:'admin',pass:'fatimah2026'};}
+}
+function getProjects(){try{return JSON.parse(localStorage.getItem(KEYS.projects)||'[]');}catch{return[];}}
+function getMessages(){try{return JSON.parse(localStorage.getItem(KEYS.messages)||'[]');}catch{return[];}}
+function getSkills(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEYS.skills));
+    if(s&&s.length)return s;
+  }catch{}
+  return defaultSkills();
+}
+function getInfo(){
+  try{return JSON.parse(localStorage.getItem(KEYS.info))||{};}
+  catch{return{};}
+}
+
+function defaultSkills(){
+  return [
+    {id:uid(),icon:'🔭',title:'SIEM & Tools',tags:['Splunk','Wireshark','VirusTotal','Event Viewer','CyberChef']},
+    {id:uid(),icon:'🛡️',title:'Security Operations',tags:['Log Analysis','Alert Triage','Incident Response','Threat Hunting','IOC Validation']},
+    {id:uid(),icon:'🧬',title:'Threat Analysis',tags:['IOC Analysis','Phishing Detection','Malware Indicators','MITRE ATT&CK','Kill Chain Mapping']},
+    {id:uid(),icon:'🌐',title:'Networking',tags:['TCP/IP','DNS','HTTP/S','PCAP Analysis','C2 Detection']},
+    {id:uid(),icon:'💻',title:'Systems',tags:['Windows','Linux','Kali Linux','PowerShell','Registry Analysis']},
+    {id:uid(),icon:'🔍',title:'Forensics & Decoding',tags:['Base64 Decode','PCAP Forensics','Email Header Analysis','Web Shell Detection','Persistence Hunting']},
+  ];
+}
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data));}
+
+// ── AUTH ─────────────────────────────────────────────────────────
+let authed=false;
+
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  const creds=getCreds();
+  if(u===creds.user&&p===creds.pass){
+    authed=true;
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('mainContent').style.display='block';
+    initPanel();
+  }else{
+    document.getElementById('loginError').style.display='block';
+    document.getElementById('loginPass').value='';
+  }
+}
+
+function doLogout(){
+  authed=false;
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('mainContent').style.display='none';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginError').style.display='none';
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────
+const pageNames={dashboard:'Dashboard',projects:'Projects',skills:'Skills',messages:'Messages',settings:'Settings'};
+const pageNums={dashboard:'01 //',projects:'02 //',skills:'03 //',messages:'04 //',settings:'05 //'};
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelector(`[data-page="${name}"]`).classList.add('active');
+  document.getElementById('topbarTitle').textContent=pageNames[name];
+  document.getElementById('topbarNum').textContent=pageNums[name];
+  if(name==='messages')renderMessages();
+  if(name==='projects')renderProjects();
+  if(name==='skills')renderSkillsAdmin();
+  if(name==='settings')loadSettings();
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+function initPanel(){
+  updateDash();
+  renderProjects();
+  renderSkillsAdmin();
+  renderDashMessages();
+  loadSettings();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────
+function updateDash(){
+  const projs=getProjects();
+  const msgs=getMessages();
+  const unread=msgs.filter(m=>!m.read).length;
+  document.getElementById('d-projects').textContent=projs.length;
+  document.getElementById('d-skills').textContent=getSkills().length;
+  document.getElementById('d-messages').textContent=msgs.length;
+  document.getElementById('d-unread').textContent=unread;
+  const badge=document.getElementById('msgBadge');
+  if(unread>0){badge.textContent=unread;badge.style.display='block';}
+  else{badge.style.display='none';}
+}
+
+function renderDashMessages(){
+  const msgs=getMessages().slice(0,5);
+  const el=document.getElementById('dashMessages');
+  if(!msgs.length){el.innerHTML=`<div style="font-family:var(--mono);font-size:11px;color:var(--muted);padding:24px;border:1px dashed var(--border2);text-align:center;">No messages yet.</div>`;return;}
+  el.innerHTML=msgs.map(m=>`
+    <div class="recent-msg ${m.read?'':'unread'}" onclick="showPage('messages')">
+      <div class="msg-dot ${m.read?'read':''}"></div>
+      <div class="msg-name">${esc(m.name)}</div>
+      <div class="msg-subj">${esc(m.subject||'(no subject)')}</div>
+      <div class="msg-date">${fmtDate(m.date)}</div>
+    </div>`).join('');
+}
+
+// ── PROJECTS ─────────────────────────────────────────────────────
+let editProjId=null;
+let currentScreenshots=[];
+let currentTags=[];
+
+function renderProjects(){
+  const projs=getProjects();
+  const list=document.getElementById('proj-list');
+  const empty=document.getElementById('proj-empty');
+  if(!projs.length){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=projs.map((p,i)=>`
+    <div class="proj-list-item" draggable="true" data-id="${p.id}">
+      <div class="pli-drag">⠿</div>
+      <div class="pli-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="pli-title">${esc(p.title)}</div>
+      ${p.featured?'<div class="pli-featured">FEATURED</div>':''}
+      <div class="pli-actions">
+        <button class="pli-btn pli-edit" onclick="editProject('${p.id}')">✎ Edit</button>
+        <button class="pli-btn pli-del" onclick="deleteProject('${p.id}')">✕ Delete</button>
+      </div>
+    </div>`).join('');
+  updateDash();
+}
+
+function openProjectModal(id){
+  editProjId=id||null;
+  currentScreenshots=[];
+  currentTags=[];
+  document.getElementById('projModalTitle').textContent=id?'Edit Project':'Add New Project';
+  if(id){
+    const p=getProjects().find(x=>x.id===id);
+    if(!p)return;
+    document.getElementById('pTitle').value=p.title;
+    document.getElementById('pDesc').value=p.description;
+    document.getElementById('pFeatured').value=p.featured?'true':'false';
+    currentScreenshots=[...(p.screenshots||[])];
+    currentTags=(p.tags||[]).map(t=>({...t}));
+    document.getElementById('pTagColor').value=p.tags&&p.tags[0]?p.tags[0].color:'blue';
+    renderFindingsList(p.findings||[]);
+  }else{
+    document.getElementById('pTitle').value='';
+    document.getElementById('pDesc').value='';
+    document.getElementById('pFeatured').value='false';
+    document.getElementById('pTagColor').value='blue';
+    renderFindingsList([]);
+  }
+  renderTagPills();
+  renderScPreviews();
+  document.getElementById('projModal').classList.add('open');
+}
+
+function editProject(id){openProjectModal(id);}
+
+function closeProjModal(){
+  document.getElementById('projModal').classList.remove('open');
+  editProjId=null;currentScreenshots=[];currentTags=[];
+}
+
+function saveProject(){
+  const title=document.getElementById('pTitle').value.trim();
+  const desc=document.getElementById('pDesc').value.trim();
+  if(!title||!desc){toast('Title and description are required.','error');return;}
+  const findings=Array.from(document.querySelectorAll('.finding-row input')).map(i=>i.value.trim()).filter(Boolean);
+  const color=document.getElementById('pTagColor').value;
+  const tags=currentTags.map(t=>({text:t.text,color}));
+  const projs=getProjects();
+  if(editProjId){
+    const idx=projs.findIndex(p=>p.id===editProjId);
+    if(idx!==-1){projs[idx]={...projs[idx],title,description:desc,featured:document.getElementById('pFeatured').value==='true',screenshots:[...currentScreenshots],findings,tags};}
+  }else{
+    projs.push({id:uid(),title,description:desc,featured:document.getElementById('pFeatured').value==='true',screenshots:[...currentScreenshots],findings,tags});
+  }
+  save(KEYS.projects,projs);
+  closeProjModal();
+  renderProjects();
+  toast(editProjId?'Project updated!':'Project added!');
+}
+
+function deleteProject(id){
+  if(!confirm('Delete this project?'))return;
+  const projs=getProjects().filter(p=>p.id!==id);
+  save(KEYS.projects,projs);
+  renderProjects();
+  toast('Project deleted.');
+}
+
+// Findings
+function renderFindingsList(findings){
+  const el=document.getElementById('findingsList');
+  el.innerHTML='';
+  findings.forEach(f=>addFinding(f));
+}
+function addFinding(val=''){
+  const el=document.getElementById('findingsList');
+  const row=document.createElement('div');
+  row.className='finding-row';
+  row.innerHTML=`<input type="text" placeholder="e.g. Attacker IP: 103.45.12.90" value="${esc(val)}"><button class="finding-remove" onclick="this.parentElement.remove()">✕</button>`;
+  el.appendChild(row);
+}
+
+// Tags
+function handleTagInput(e){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const val=e.target.value.trim().replace(/,$/,'');
+    if(val){currentTags.push({text:val});renderTagPills();}
+    e.target.value='';
+  }
+}
+function renderTagPills(){
+  const wrap=document.getElementById('tagsWrap');
+  const inp=document.getElementById('tagInput');
+  const existing=wrap.querySelectorAll('.tag-pill');
+  existing.forEach(e=>e.remove());
+  currentTags.forEach((t,i)=>{
+    const pill=document.createElement('div');
+    pill.className='tag-pill';
+    pill.innerHTML=`${esc(t.text)}<span class="tag-remove" onclick="removeTag(${i})">✕</span>`;
+    wrap.insertBefore(pill,inp);
+  });
+}
+function removeTag(i){currentTags.splice(i,1);renderTagPills();}
+
+// Screenshots
+function handleScreenshots(files){
+  Array.from(files).forEach(f=>{
+    if(f.size>2*1024*1024){toast('Image too large (max 2MB)','error');return;}
+    const reader=new FileReader();
+    reader.onload=e=>{currentScreenshots.push(e.target.result);renderScPreviews();};
+    reader.readAsDataURL(f);
+  });
+}
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('scArea').classList.remove('drag');
+  handleScreenshots(e.dataTransfer.files);
+}
+function renderScPreviews(){
+  const el=document.getElementById('scPreviews');
+  el.innerHTML=currentScreenshots.map((s,i)=>`
+    <div class="sc-preview">
+      <img src="${s}" alt="preview">
+      <button class="sc-remove" onclick="removeScreenshot(${i})">✕</button>
+    </div>`).join('');
+}
+function removeScreenshot(i){currentScreenshots.splice(i,1);renderScPreviews();}
+
+// ── SKILLS ───────────────────────────────────────────────────────
+let editSkillId=null;
+let skCurrentTags=[];
+
+function renderSkillsAdmin(){
+  const skills=getSkills();
+  const grid=document.getElementById('skills-admin-grid');
+  grid.innerHTML=skills.map(s=>`
+    <div class="skill-admin-card">
+      <div class="sk-header">
+        <div class="sk-title">${s.icon} ${esc(s.title)}</div>
+        <div style="display:flex;gap:6px;">
+          <button class="pli-btn pli-edit" onclick="editSkill('${s.id}')">✎</button>
+          <button class="pli-btn pli-del" onclick="deleteSkill('${s.id}')">✕</button>
+        </div>
+      </div>
+      <div class="sk-tags">${s.tags.map(t=>`<span class="sk-tag">${esc(t)}</span>`).join('')}</div>
+    </div>`).join('');
+  updateDash();
+}
+
+function openSkillModal(id){
+  editSkillId=id||null;
+  skCurrentTags=[];
+  document.getElementById('skillModalTitle').textContent=id?'Edit Skill Group':'Add Skill Group';
+  if(id){
+    const s=getSkills().find(x=>x.id===id);
+    if(!s)return;
+    document.getElementById('skIcon').value=s.icon;
+    document.getElementById('skTitle').value=s.title;
+    skCurrentTags=s.tags.map(t=>({text:t}));
+  }else{
+    document.getElementById('skIcon').value='';
+    document.getElementById('skTitle').value='';
+  }
+  renderSkTagPills();
+  document.getElementById('skillModal').classList.add('open');
+}
+function editSkill(id){openSkillModal(id);}
+function closeSkillModal(){document.getElementById('skillModal').classList.remove('open');editSkillId=null;skCurrentTags=[];}
+
+function saveSkill(){
+  const icon=document.getElementById('skIcon').value.trim()||'🔧';
+  const title=document.getElementById('skTitle').value.trim();
+  if(!title){toast('Title is required.','error');return;}
+  const tags=skCurrentTags.map(t=>t.text);
+  const skills=getSkills();
+  if(editSkillId){
+    const idx=skills.findIndex(s=>s.id===editSkillId);
+    if(idx!==-1)skills[idx]={...skills[idx],icon,title,tags};
+  }else{
+    skills.push({id:uid(),icon,title,tags});
+  }
+  save(KEYS.skills,skills);
+  closeSkillModal();
+  renderSkillsAdmin();
+  toast(editSkillId?'Skill group updated!':'Skill group added!');
+}
+
+function deleteSkill(id){
+  if(!confirm('Delete this skill group?'))return;
+  const skills=getSkills().filter(s=>s.id!==id);
+  save(KEYS.skills,skills);
+  renderSkillsAdmin();
+  toast('Skill group deleted.');
+}
+
+function handleSkTagInput(e){
+  if(e.key==='Enter'||e.key===','){
+    e.preventDefault();
+    const val=e.target.value.trim().replace(/,$/,'');
+    if(val){skCurrentTags.push({text:val});renderSkTagPills();}
+    e.target.value='';
+  }
+}
+function renderSkTagPills(){
+  const wrap=document.getElementById('skTagsWrap');
+  const inp=document.getElementById('skTagInput');
+  wrap.querySelectorAll('.tag-pill').forEach(e=>e.remove());
+  skCurrentTags.forEach((t,i)=>{
+    const pill=document.createElement('div');
+    pill.className='tag-pill';
+    pill.innerHTML=`${esc(t.text)}<span class="tag-remove" onclick="removeSkTag(${i})">✕</span>`;
+    wrap.insertBefore(pill,inp);
+  });
+}
+function removeSkTag(i){skCurrentTags.splice(i,1);renderSkTagPills();}
+
+// ── MESSAGES ─────────────────────────────────────────────────────
+function renderMessages(){
+  const msgs=getMessages();
+  const list=document.getElementById('msg-list');
+  const empty=document.getElementById('msg-empty');
+  if(!msgs.length){list.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  list.innerHTML=msgs.map(m=>`
+    <div class="msg-card ${m.read?'':'unread'}" id="msg-${m.id}">
+      <div class="msg-header" onclick="toggleMsg(${m.id})">
+        <div class="msg-unread-dot ${m.read?'read-dot':''}"></div>
+        <div class="msg-info">
+          <div class="name">${esc(m.name)}</div>
+          <div class="subject">${esc(m.subject||'(no subject)')}</div>
+        </div>
+        <div class="msg-meta">
+          <div class="date">${fmtDate(m.date)}</div>
+        </div>
+      </div>
+      <div class="msg-body-wrap" id="msgbody-${m.id}">
+        <div class="msg-from">From: ${esc(m.email)}</div>
+        <div class="msg-text">${esc(m.body).replace(/\n/g,'<br>')}</div>
+        <div class="msg-actions">
+          <a href="mailto:${esc(m.email)}?subject=Re: ${esc(m.subject||'')}" class="btn btn-add" style="text-decoration:none;font-size:10px;">↩ Reply via Email</a>
+          <button class="btn btn-danger" style="font-size:10px;" onclick="deleteMsg(${m.id})">✕ Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+  updateDash();
+}
+
+function toggleMsg(id){
+  const msgs=getMessages();
+  const body=document.getElementById('msgbody-'+id);
+  const card=document.getElementById('msg-'+id);
+  body.classList.toggle('open');
+  // mark as read
+  const idx=msgs.findIndex(m=>m.id===id);
+  if(idx!==-1&&!msgs[idx].read){
+    msgs[idx].read=true;
+    save(KEYS.messages,msgs);
+    card.classList.remove('unread');
+    card.querySelector('.msg-unread-dot').classList.add('read-dot');
+    updateDash();
+  }
+}
+
+function deleteMsg(id){
+  if(!confirm('Delete this message?'))return;
+  const msgs=getMessages().filter(m=>m.id!==id);
+  save(KEYS.messages,msgs);
+  renderMessages();
+  toast('Message deleted.');
+}
+
+function clearAllMessages(){
+  if(!confirm('Delete ALL messages? This cannot be undone.'))return;
+  save(KEYS.messages,[]);
+  renderMessages();
+  toast('All messages cleared.');
+}
+
+// ── SETTINGS ─────────────────────────────────────────────────────
+function loadSettings(){
+  const info=getInfo();
+  document.getElementById('setName').value=info.name||'Abdulkareem Fatimah Oluwakemi';
+  document.getElementById('setEmail').value=info.email||'fatimahbinta55@gmail.com';
+  document.getElementById('setLinkedin').value=info.linkedin||'https://linkedin.com/in/fatimah-binta-ba7404277';
+  document.getElementById('setLocation').value=info.location||'Lagos, Nigeria';
+}
+
+function saveCredentials(){
+  const creds=getCreds();
+  const verify=document.getElementById('verifyPass').value;
+  if(verify!==creds.pass){toast('Current password incorrect.','error');return;}
+  const newUser=document.getElementById('newUser').value.trim();
+  const newPass=document.getElementById('newPass').value;
+  const confirm=document.getElementById('confirmPass').value;
+  if(!newUser&&!newPass){toast('Enter a new username or password.','error');return;}
+  if(newPass&&newPass!==confirm){toast('Passwords do not match.','error');return;}
+  save(KEYS.creds,{user:newUser||creds.user,pass:newPass||creds.pass});
+  ['newUser','verifyPass','newPass','confirmPass'].forEach(id=>document.getElementById(id).value='');
+  toast('Credentials updated! Use new credentials next login.');
+}
+
+function saveInfo(){
+  save(KEYS.info,{
+    name:document.getElementById('setName').value.trim(),
+    email:document.getElementById('setEmail').value.trim(),
+    linkedin:document.getElementById('setLinkedin').value.trim(),
+    location:document.getElementById('setLocation').value.trim(),
+  });
+  toast('Info saved!');
+}
+
+function exportData(){
+  const data={projects:getProjects(),skills:getSkills(),messages:getMessages(),info:getInfo()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='fatimah_portfolio_backup.json';
+  a.click();
+  toast('Data exported!');
+}
+
+function importData(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const data=JSON.parse(ev.target.result);
+      if(data.projects)save(KEYS.projects,data.projects);
+      if(data.skills)save(KEYS.skills,data.skills);
+      if(data.messages)save(KEYS.messages,data.messages);
+      if(data.info)save(KEYS.info,data.info);
+      toast('Data imported!');
+      initPanel();
+    }catch{toast('Invalid file.','error');}
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+function resetAllData(){
+  if(!confirm('⚠ This will delete ALL projects, skills, and messages. Are you absolutely sure?'))return;
+  [KEYS.projects,KEYS.messages,KEYS.skills].forEach(k=>localStorage.removeItem(k));
+  toast('All data reset.');
+  initPanel();
+  renderSkillsAdmin();
+  renderMessages();
+  renderProjects();
+}
+
+// ── UTILS ────────────────────────────────────────────────────────
+function esc(s){
+  if(!s)return'';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(iso){
+  if(!iso)return'';
+  const d=new Date(iso);
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
+}
+function toast(msg,type='success'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className='toast'+(type==='error'?' error':'');
+  void el.offsetWidth;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// Close modals on overlay click
+document.getElementById('projModal').addEventListener('click',function(e){if(e.target===this)closeProjModal();});
+document.getElementById('skillModal').addEventListener('click',function(e){if(e.target===this)closeSkillModal();});
+
+// Focus login on load
+window.addEventListener('load',()=>{
+  document.getElementById('loginUser').focus();
+});
+</script>
+</body>
+</html>
